@@ -37,6 +37,11 @@
   --serif: "Fraunces", "Source Serif Pro", Georgia, serif;
   --sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Inter and JetBrains Mono sit a little high in their line box, so text in
+     pills and buttons looks top-heavy. Pills shift their label down by this
+     much (padding-top +nudge, padding-bottom -nudge) to centre it optically. */
+  --nudge-sans: .07em;
+  --nudge-mono: .05em;
 
   /* Layout */
   --container-w:  1080px;
@@ -223,7 +228,7 @@ main { counter-reset: section; }
 .section-h-spaced { margin-top: 2.2rem; }
 /* Don't number the "sub-headings" (Certifications under Education etc) */
 .home-split-side .section-h { counter-increment: none; }
-.home-split-side .section-h::before { content: none; }
+.home-split-side .section-h::before { content: "\00a0"; min-width: 0; width: 0; overflow: hidden; margin-right: -.9rem; }  /* invisible: keeps the numeral's line height */
 
 .rule-gold {
   width: 56px;
@@ -321,8 +326,12 @@ main { counter-reset: section; }
 
 @media (max-width: 520px) {
   .brand { display: none; }
-  .nav { gap: 1rem; }
-  .nav a { font-size: 0.88rem; }
+  .header-row { padding: 12px 16px; gap: .75rem; }
+  /* Keep the nav on one line next to the theme toggle; scroll if it still doesn't fit */
+  .nav { gap: .7rem; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin-bottom: -6px; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { font-size: 0.8rem; white-space: nowrap; }
+  .theme-toggle { flex-shrink: 0; }
 }
 
 .theme-toggle {
@@ -375,6 +384,7 @@ main { counter-reset: section; }
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: .4rem 1.1rem;
   margin: 1.2rem 0 1.4rem;
   color: var(--text-muted);
@@ -383,6 +393,7 @@ main { counter-reset: section; }
   letter-spacing: 0.02em;
 }
 .hero-meta span { white-space: nowrap; }
+.hero-meta .live-clock { font-size: inherit; }
 .hero-meta .dot { color: var(--text-faint); }
 .hero-cta {
   display: flex;
@@ -402,17 +413,18 @@ main { counter-reset: section; }
 
 .sparkline {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-end;
   gap: .8rem;
   padding: .5rem .9rem;
   background: var(--gold-ghost);
   border-radius: var(--radius-sm);
   margin: .25rem 0 0;
 }
-.sparkline svg { display: block; overflow: visible; }
+.sparkline svg { display: block; overflow: visible; margin-bottom: 13px; }  /* year labels hang 13px below */
 .sparkline-caption {
   font-family: var(--mono);
   font-size: 0.68rem;
+  line-height: 1;
   color: var(--text-muted);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -423,8 +435,9 @@ main { counter-reset: section; }
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: .5rem;
-  padding: .72rem 1.25rem;
+  padding: calc(.72rem + var(--nudge-sans)) 1.25rem calc(.72rem - var(--nudge-sans));
   border-radius: 999px;
   font-weight: 500;
   font-size: 0.93rem;
@@ -444,7 +457,7 @@ main { counter-reset: section; }
   border-color: var(--rule-strong);
 }
 .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
-.btn-sm { padding: .4rem .9rem; font-size: 0.83rem; }
+.btn-sm { padding: calc(.4rem + var(--nudge-sans)) .9rem calc(.4rem - var(--nudge-sans)); font-size: 0.83rem; }
 .btn-block { width: 100%; justify-content: center; }
 
 /* ---------- SECTIONS ----------------------------------------------------- */
@@ -469,6 +482,7 @@ main { counter-reset: section; }
   background: linear-gradient(180deg, var(--rule), var(--rule-strong), var(--rule));
 }
 .timeline-item {
+  --tl-line: calc(1.08rem * 1.3);   /* height of the role's first line */
   position: relative;
   display: grid;
   grid-template-columns: 130px 1fr;
@@ -484,7 +498,7 @@ main { counter-reset: section; }
 .timeline-dot {
   position: absolute;
   left: -1.6rem;
-  top: 1.2rem;
+  top: calc(.85rem + var(--tl-line) / 2 - 6px);   /* centre on first line */
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -498,7 +512,7 @@ main { counter-reset: section; }
   font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
   letter-spacing: 0;
-  padding-top: .25rem;
+  line-height: var(--tl-line);
   white-space: nowrap;
 }
 .timeline-role {
@@ -601,7 +615,7 @@ main { counter-reset: section; }
 .chip {
   display: inline-flex;
   align-items: center;
-  padding: .22rem .7rem;
+  padding: calc(.22rem + var(--nudge-sans)) .7rem calc(.22rem - var(--nudge-sans));
   background: var(--gold-ghost);
   border: 1px solid transparent;
   color: var(--text);
@@ -610,7 +624,7 @@ main { counter-reset: section; }
   font-weight: 500;
   letter-spacing: 0.01em;
 }
-.chips-sm .chip { font-size: 0.72rem; padding: .14rem .55rem; }
+.chips-sm .chip { font-size: 0.72rem; padding: calc(.14rem + var(--nudge-sans)) .55rem calc(.14rem - var(--nudge-sans)); }
 
 .chip-work      { background: color-mix(in oklab, var(--text) 7%, transparent); color: var(--text); }
 .chip-research  { background: var(--green-soft); color: var(--green); }
@@ -628,6 +642,8 @@ main { counter-reset: section; }
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  padding-top: calc(.22rem + var(--nudge-mono));
+  padding-bottom: calc(.22rem - var(--nudge-mono));
 }
 .chip-award {
   background: var(--gold-soft);
@@ -664,7 +680,7 @@ main { counter-reset: section; }
 }
 .card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -682,7 +698,7 @@ main { counter-reset: section; }
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
-  padding: .18rem .5rem;
+  padding: calc(.18rem + var(--nudge-mono)) .5rem calc(.18rem - var(--nudge-mono));
   background: var(--gold-ghost);
   border-radius: 999px;
   flex-shrink: 0;
@@ -759,7 +775,8 @@ main { counter-reset: section; }
   content: "[" counter(pub) "]";
   position: absolute;
   left: -2.6rem;
-  top: 1.05rem;
+  top: 1rem;
+  line-height: calc(.98rem * 1.7);   /* same line box as .pub-citation */
   width: 2.2rem;
   text-align: left;
   font-family: var(--mono);
@@ -1008,7 +1025,7 @@ main { counter-reset: section; }
   align-items: start;
 }
 .home-split-main { min-width: 0; }
-.home-split-side { min-width: 0; padding-top: .3rem; }
+.home-split-side { min-width: 0; }
 .home-split-main .timeline { margin-left: 2.3rem; }
 
 @media (max-width: 820px) {
